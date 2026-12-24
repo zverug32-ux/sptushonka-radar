@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101923">
+  <title>SPT Web Radar</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <strong>SPT / WEB RADAR</strong>
+      <span id="status">Подключение…</span>
+    </div>
+    <div class="header-right">
+      <div id="counts">—</div>
+      <button id="sidebarToggle" class="sidebar-toggle" type="button" aria-expanded="true" title="Скрыть панель">☰ Панель</button>
+      <div class="layout-switch" role="group" aria-label="Режим интерфейса">
+        <button id="desktopMode" type="button" class="mode-button" aria-pressed="false" title="Интерфейс для монитора">ПК</button>
+        <button id="mobileMode" type="button" class="mode-button" aria-pressed="false" title="Интерфейс для телефона">Телефон</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace" id="workspace">
+    <section id="sidebar" aria-label="Панель радара">
+      <div class="sidebar-heading">
+        <b>Панель радара</b>
+        <span class="live-indicator"><i></i> SOLO</span>
+      </div>
+
+      <div class="layer-groups">
+        <details class="layer-group" open>
+          <summary>Сущности</summary>
+          <div class="toggles">
+            <label class="group-master"><input id="entitiesMaster" type="checkbox" checked> Все сущности</label>
+            <label><input id="players" type="checkbox" checked> Игроки / PMC</label>
+            <label><input id="bots" type="checkbox" checked> Боты</label>
+            <label><input id="bosses" type="checkbox" checked> Боссы</label>
+            <label><input id="corpses" type="checkbox" checked> Трупы</label>
+          </div>
+        </details>
+        <details class="layer-group" open>
+          <summary>Лут</summary>
+          <div class="toggles">
+            <label><input id="loot" type="checkbox" checked> Отображать лут</label>
+            <label title="Бирюзовым выделяются предметы, необходимые для следующего уровня модулей убежища."><input id="hideout" type="checkbox" checked> Подсветка Hideout</label>
+          </div>
+          <div class="hideout-legend"><span class="hideout-swatch" aria-hidden="true"></span><span><b>Бирюзовый</b> — предмет нужен для следующего уровня убежища</span></div>
+        </details>
+        <details class="layer-group" open>
+          <summary>Квесты</summary>
+          <div class="toggles">
+            <label><input id="quests" type="checkbox" checked> Квесты и зоны</label>
+          </div>
+        </details>
+        <details class="layer-group" open>
+          <summary>Карта</summary>
+          <div class="toggles">
+            <label><input id="exits" type="checkbox" checked> Выходы и переходы</label>
+          </div>
+        </details>
+        <details class="layer-group" open>
+          <summary>Общие настройки</summary>
+          <div class="toggles">
+            <label><input id="directions" type="checkbox" checked> Направление взгляда</label>
+            <label><input id="vertical" type="checkbox" checked> Выше / ниже</label>
+            <label><input id="follow" type="checkbox" checked> Следить за игроком</label>
+          </div>
+        </details>
+      </div>
+
+      <details class="customization">
+        <summary>Цвета маркеров</summary>
+        <div class="color-grid">
+          <label>Игрок <input id="color-player" type="color" value="#75bdff"></label>
+          <label>BEAR <input id="color-bear" type="color" value="#f26b6b"></label>
+          <label>USEC <input id="color-usec" type="color" value="#66a9ff"></label>
+          <label>Scav <input id="color-scav" type="color" value="#e7b46b"></label>
+          <label>Боссы <input id="color-boss" type="color" value="#c49aff"></label>
+          <label>Другие <input id="color-bot" type="color" value="#9db4c5"></label>
+          <label>Лут <input id="color-loot" type="color" value="#e8c86d"></label>
+        </div>
+        <div class="visual-controls">
+          <label>Размер игрока <input id="playerSize" type="range" min="6" max="20" step="1" value="11"></label>
+          <label>Размер ботов / сущностей <input id="entitySize" type="range" min="5" max="20" step="1" value="10"></label>
+          <label>Размер лута <input id="lootSize" type="range" min="5" max="20" step="1" value="9"></label>
+          <label>Размер ников <input id="nameSize" type="range" min="8" max="18" step="1" value="11"></label>
+          <label>Размер текста лута <input id="lootTextSize" type="range" min="7" max="20" step="1" value="10"></label>
+          <label class="show-names"><input id="showNames" type="checkbox" checked> Показывать ники на карте</label>
+        </div>
+        <button id="resetColors" type="button" class="secondary reset-colors">Сбросить цвета</button>
+      </details>
+
+      <div class="filters">
+        <label class="category-field">Категория
+          <select id="category">
+            <option value="all">Весь лут</option>
+            <option value="favorites">★ Избранное</option>
+            <option value="ammo">Патроны</option>
+            <option value="valuables">Ценности</option>
+            <option value="barter">Бартер</option>
+            <option value="keys">Ключи</option>
+            <option value="medical">Медицина</option>
+            <option value="weapons">Оружие</option>
+            <option value="mods">Модификации</option>
+            <option value="armor">Броня</option>
+            <option value="gear">Экипировка</option>
+            <option value="food">Еда и напитки</option>
+            <option value="grenades">Гранаты</option>
+            <option value="containers">Контейнеры</option>
+            <option value="collectibles">Коллекционные</option>
+            <option value="other">Прочее</option>
+          </select>
+        </label>
+        <label>Поиск
+          <input id="search" type="search" placeholder="BP, GPU, ключ…">
+        </label>
+        <label class="price-slider-field">Цена от
+          <div class="price-input-row">
+            <input id="priceInput" type="number" min="0" step="1000" value="0" aria-label="Минимальная цена вручную">
+            <output id="priceValue">0 ₽</output>
+          </div>
+          <input id="price" type="range" min="0" max="5000000" step="10000" value="0">
+        </label>
+        <label class="loot-mode-field">Вид лута на карте
+          <select id="lootDisplayMode">
+            <option value="icons">Иконки предметов</option>
+            <option value="dots">Точки + названия</option>
+          </select>
+        </label>
+        <label>Сортировка
+          <select id="sort">
+            <option value="price-desc">Сначала дороже</option>
+            <option value="price-asc">Сначала дешевле</option>
+            <option value="distance">Ближе ко мне</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="columns">
+        <details class="list-panel loot-panel" id="lootPanel" open>
+          <summary class="panel-title"><b>Лут</b><span id="lootCount">0</span></summary>
+          <div id="lootList" class="item-list"><div class="empty">Ожидание предметов…</div></div>
+        </details>
+        <details class="list-panel bot-panel" id="botPanel" open>
+          <summary class="panel-title"><b>Ближайшие сущности</b><span id="botCount">0</span></summary>
+          <div id="botList" class="item-list"><div class="empty">Ожидание ботов…</div></div>
+        </details>
+        <details class="list-panel corpse-panel" id="corpsePanel" open>
+          <summary class="panel-title"><b>Обнаруженные трупы</b><span id="corpseCount">0</span></summary>
+          <div id="corpseList" class="item-list"><div class="empty">Ожидание данных о телах…</div></div>
+        </details>
+      </div>
+
+      <details class="quest-panel" id="questPanel" open>
+        <summary><b>Активные квесты</b><span id="questCount">0</span></summary>
+        <div id="questList" class="quest-list"><div class="empty">Ожидание данных квестов…</div></div>
+      </details>
+
+      <div id="detail" aria-live="polite">Нажми на маркер или предмет для подробностей.</div>
+      <details class="diagnostics-panel">
+        <summary>Техническая информация</summary>
+        <div class="diagnostics">
+          <small id="coords">Координаты игрока: —</small>
+          <small id="actorStatus">Диагностика сущностей не загружена</small>
+          <small id="lootStatus">Диагностика лута не загружена</small>
+          <small id="questStatus">Квестовые данные не загружены</small>
+          <small id="questDebug"></small>
+          <small id="hideoutStatus">Данные Hideout не загружены</small>
+        </div>
+        <small class="map-credit">Карты: локальные SVG · координатные метаданные: <a id="mapSource" href="https://github.com/the-hideout/tarkov-dev/blob/main/src/data/maps.json" target="_blank" rel="noopener">Tarkov.dev</a>.</small>
+      </details>
+    </section>
+    <div id="sidebarResizeHandle" role="separator" aria-orientation="vertical" aria-label="Изменить размер панели" tabindex="0"></div>
+
+    <main>
+      <canvas id="map" aria-label="Карта рейда"></canvas>
+      <div id="mapLabel">Ожидание локации</div>
+      <div id="floorControls" hidden>
+        <select id="floorSelect" aria-label="Этаж"></select>
+        <label id="floorMergeControl" title="Показывать основной этаж полупрозрачным фоном">
+          <input id="floorMerge" type="checkbox" checked>
+          <span>Merge</span>
+        </label>
+      </div>
+      <div id="zoom">
+        <button id="plus" aria-label="Увеличить">+</button>
+        <button id="minus" aria-label="Уменьшить">−</button>
+        <button id="center" aria-label="К центру игрока">◎</button>
+      </div>
+      <div id="notice"></div>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "description": "Primary item groups for SPT Web Radar. Quest requirement is independent from the primary item category.",
+  "groups": [
+    {
+      "id": "ammo",
+      "label": "Патроны",
+      "types": [
+        "ammo",
+        "ammoBox"
+      ],
+      "keywords": [
+        "ammo",
+        "ammunition",
+        "патрон",
+        "боеприпас"
+      ],
+      "priority": 10
+    },
+    {
+      "id": "keys",
+      "label": "Ключи",
+      "types": [
+        "keys",
+        "key"
+      ],
+      "keywords": [
+        "keys",
+        "key",
+        "ключ"
+      ],
+      "priority": 20
+    },
+    {
+      "id": "medical",
+      "label": "Медицина",
+      "types": [
+        "meds",
+        "injectors",
+        "medical"
+      ],
+      "keywords": [
+        "medical",
+        "medicine",
+        "meds",
+        "injector",
+        "медицин",
+        "медикамент",
+        "стимулятор"
+      ],
+      "priority": 30
+    },
+    {
+      "id": "grenades",
+      "label": "Гранаты",
+      "types": [
+        "grenade"
+      ],
+      "keywords": [
+        "grenade",
+        "grenades",
+        "гранат"
+      ],
+      "priority": 40
+    },
+    {
+      "id": "weapons",
+      "label": "Оружие",
+      "types": [
+        "gun",
+        "weapon"
+      ],
+      "keywords": [
+        "weapon",
+        "firearm",
+        "оруж"
+      ],
+      "priority": 50
+    },
+    {
+      "id": "mods",
+      "label": "Модификации",
+      "types": [
+        "mods",
+        "pistolGrip",
+        "suppressor"
+      ],
+      "keywords": [
+        "weapon mod",
+        "weapon mods",
+        "modification",
+        "модификац",
+        "обвес"
+      ],
+      "priority": 60
+    },
+    {
+      "id": "armor",
+      "label": "Броня",
+      "types": [
+        "armor",
+        "armorPlate",
+        "helmet"
+      ],
+      "keywords": [
+        "armor",
+        "armour",
+        "helmet",
+        "брон",
+        "шлем",
+        "бронеплит"
+      ],
+      "priority": 70
+    },
+    {
+      "id": "gear",
+      "label": "Экипировка",
+      "types": [
+        "backpack",
+        "glasses",
+        "headphones",
+        "rig",
+        "wearable",
+        "specialSlot"
+      ],
+      "keywords": [
+        "backpack",
+        "headphones",
+        "glasses",
+        "chest rig",
+        "equipment",
+        "экипиров",
+        "рюкзак",
+        "разгруз",
+        "наушник",
+        "очки"
+      ],
+      "priority": 80
+    },
+    {
+      "id": "food",
+      "label": "Еда и напитки",
+      "types": [
+        "provisions",
+        "food",
+        "drink"
+      ],
+      "keywords": [
+        "provisions",
+        "food",
+        "drink",
+        "еда",
+        "напит",
+        "провиз"
+      ],
+      "priority": 90
+    },
+    {
+      "id": "containers",
+      "label": "Контейнеры",
+      "types": [
+        "container"
+      ],
+      "keywords": [
+        "container",
+        "контейнер"
+      ],
+      "priority": 100
+    },
+    {
+      "id": "collectibles",
+      "label": "Коллекционные",
+      "types": [
+        "poster"
+      ],
+      "keywords": [
+        "poster",
+        "collectible",
+        "плакат",
+        "коллекцион"
+      ],
+      "priority": 110
+    },
+    {
+      "id": "valuables",
+      "label": "Ценности",
+      "types": [],
+      "keywords": [
+        "valuables",
+        "valuable",
+        "ценности",
+        "драгоцен"
+      ],
+      "priority": 120,
+      "categoryIds": [
+        "5b47574386f77428ca22b2f1"
+      ]
+    },
+    {
+      "id": "barter",
+      "label": "Бартер",
+      "types": [
+        "barter"
+      ],
+      "keywords": [
+        "barter",
+        "бартер",
+        "предметы обмена"
+      ],
+      "priority": 130,
+      "categoryIds": [
+        "5b47574386f77428ca22b33e"
+      ]
+    },
+    {
+      "id": "other",
+      "label": "Прочее",
+      "types": [
+        "preset",
+        "any",
+        "noFlea",
+        "markedOnly"
+      ],
+      "keywords": [],
+      "priority": 999
+    }
+  ]
+}

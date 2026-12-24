@@ -1,0 +1,14 @@
+config.json
+cache/*
+!cache/.gitkeep
+maps/*.png
+maps/*.jpg
+maps/*.jpeg
+maps/*.webp
+plugin/bin/
+plugin/obj/
+__pycache__/
+*.pyc
+
+# User-provided map artwork is intentionally not distributed.
+maps/*.svg
