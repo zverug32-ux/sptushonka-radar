@@ -87,8 +87,8 @@ class FrontendReleaseTests(unittest.TestCase):
         self.assertNotIn('print("Python"', self.setup)
         self.assertNotIn("print('Python'", self.setup)
 
-    def test_plugin_version_is_1_0_3(self):
-        self.assertIn('"1.0.3"', self.plugin)
+    def test_plugin_version_is_1_0_4(self):
+        self.assertIn('"1.0.4"', self.plugin)
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace SptWebRadar;
 
-[BepInPlugin("local.spt.webradar", "SPT Web Radar", "1.0.3")]
+[BepInPlugin("local.spt.webradar", "SPT Web Radar", "1.0.4")]
 [BepInDependency("com.sptushonka.core")]
 public sealed class Plugin : BasePlugin
 {
@@ -24,7 +24,7 @@ public sealed class Plugin : BasePlugin
         {
             ClassInjector.RegisterTypeInIl2Cpp<RadarBehaviour>();
             new RaidStartedPatch().Enable();
-            Logger.LogInfo("SPT Web Radar 1.0.3 loaded; waiting for raid start.");
+            Logger.LogInfo("SPT Web Radar 1.0.4 loaded; waiting for raid start.");
         }
         catch (Exception ex)
         {

@@ -1,6 +1,6 @@
 # SPT Web Radar
 
-**Version:** 1.0.3  
+**Version:** 1.0.4  
 **Target:** SPT 5.0.0 · SOLO  
 **Platform:** Windows
 
@@ -36,8 +36,8 @@ A local web radar for SPT. A BepInEx IL2CPP client plugin publishes raid snapsho
 4. Start SPT once, wait for the main menu, then close it.
 5. Run `SETUP.cmd` and select the main SPT game directory.
 6. Accept the initial data sync, or run `SYNC.cmd` later.
-7. Start SPT and enter a SOLO raid.
-8. Run `START.cmd`.
+7. Start SPT and stay in the lobby or enter a SOLO raid.
+8. Run `START.cmd`. The item catalogue and favorites are available before entering a raid.
 9. Open the printed PC URL on the computer. Open the printed PHONE URL on a phone connected to the same trusted Wi-Fi network.
 
 For updates, extract the new source package and run `SETUP.cmd` again.
