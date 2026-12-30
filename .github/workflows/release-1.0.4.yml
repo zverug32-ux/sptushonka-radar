@@ -1,0 +1,32 @@
+name: Publish v1.0.4
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-1.0.4.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -v
+      - run: node --check web/app.js
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish source release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view v1.0.4 >/dev/null 2>&1; then
+            echo "Release already exists"
+          else
+            gh release create v1.0.4 --target "$GITHUB_SHA" --title "SPT Web Radar 1.0.4" --notes "Lobby item catalogue, persistent favorites, expandable loot subcategories, and multi-select filters. For SPT 5.0.0 SOLO. Download Source code (zip), extract it, and run SETUP.cmd. Start START.cmd from the lobby. Map artwork is not included."
+          fi
