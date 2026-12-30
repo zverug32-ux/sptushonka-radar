@@ -6,7 +6,7 @@
 
 A local web radar for SPT. A BepInEx IL2CPP client plugin publishes raid snapshots to a local Python server; the browser UI can be opened on the PC or on a phone connected to the same trusted Wi-Fi network.
 
-> **Map artwork is intentionally not included.** This repository contains source code, setup scripts and tests only. See [MAPS.md](MAPS.md) for the SVG filenames and local setup instructions.
+> **Download the ready-to-install Windows ZIP from [Releases](https://github.com/zverug32-ux/sptushonka-radar/releases) → Assets.** It includes the precompiled plugin DLL and `SETUP.cmd`; do not download the automatically generated “Source code” archives for normal installation. Map artwork is not included. See [MAPS.md](MAPS.md) for local map setup.
 
 ## Features
 
@@ -25,22 +25,22 @@ A local web radar for SPT. A BepInEx IL2CPP client plugin publishes raid snapsho
 - SPT 5.0.0, initialized once to generate BepInEx interop assemblies.
 - Windows.
 - Python 3.10 or newer.
-- .NET 10 SDK.
+- .NET 10 SDK only if you intend to compile the plugin from source; the release ZIP includes a precompiled DLL.
 - Internet access for the initial item/task/map-metadata sync.
 
 ## Install
 
-1. Download and extract this source package.
+1. Download `SPT-Web-Radar-1.0.4-Windows.zip` from [Releases](https://github.com/zverug32-ux/sptushonka-radar/releases) → Assets. Do not use the GitHub-generated “Source code (zip)” link.
 2. To publish this exact source tree to the empty GitHub repository, double-click `PUBLISH_TO_GITHUB.cmd`. Git for Windows must be installed; Git Credential Manager will handle GitHub sign-in. The script refuses to push if the remote repository is no longer empty.
 3. If you want map artwork, add your own compatible SVGs to `maps/` for local use. The artwork is not distributed here and is excluded from Git.
 4. Start SPT once, wait for the main menu, then close it.
-5. Run `SETUP.cmd` and select the main SPT game directory.
+5. Run `SETUP.cmd` and select the main SPT game directory. The release ZIP already contains the compiled plugin, so .NET 10 SDK is not needed for a normal installation; only Python 3.10+ is required.
 6. Accept the initial data sync, or run `SYNC.cmd` later.
 7. Start SPT and stay in the lobby or enter a SOLO raid.
 8. Run `START.cmd`. The item catalogue and favorites are available before entering a raid.
 9. Open the printed PC URL on the computer. Open the printed PHONE URL on a phone connected to the same trusted Wi-Fi network.
 
-For updates, extract the new source package and run `SETUP.cmd` again.
+For updates, download the latest Windows ZIP from Releases, extract it, and run `SETUP.cmd` again.
 
 ## Maps
 
@@ -50,7 +50,7 @@ The server can return metadata for maps whose artwork is missing, but the corres
 
 ## Build and tests
 
-Build the client plugin:
+Build the client plugin manually (developers only; requires .NET 10 SDK):
 
 ```powershell
 dotnet restore plugin/Radar.csproj

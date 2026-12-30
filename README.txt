@@ -1,5 +1,12 @@
-SPT WEB RADAR 1.0.4 — SPT 5.0.0, SOLO ONLY (SOURCE PACKAGE)
+SPT WEB RADAR 1.0.4 — SPT 5.0.0, SOLO ONLY (WINDOWS RELEASE)
 ========================================
+
+1.0.4 — LOBBY CATALOGUE AND READY-TO-INSTALL RELEASE
+-----------------------------------------------------
+- Added the full item catalogue and persistent favorites before entering a raid.
+- Added expandable multi-select subcategory filters for catalogue and raid loot.
+- The Windows release ZIP includes a precompiled SPTWebRadar.dll; .NET 10 SDK is no longer required for normal installation.
+- Download the named ZIP from GitHub Releases → Assets, not the automatically generated Source code archives.
 
 1.0.3 — WINDOWS POWERSHELL ARGUMENT HOTFIX
 -------------------------------------------
@@ -20,7 +27,7 @@ SPT WEB RADAR 1.0.4 — SPT 5.0.0, SOLO ONLY (SOURCE PACKAGE)
 - Enlarged a marker slightly when needed so the height arrow stays readable even with small icon-size settings.
 - Replaced the corpse X marker with a custom skull icon; PMC / Scav / boss identity remains encoded by the skull ring colour and the adjacent label.
 - Added a visible Hideout colour legend: turquoise (#58D8E8) means the item is required for the next available upgrade level of at least one Hideout station.
-- Added SETUP.cmd / Setup.ps1: one guided setup checks Python 3.10+ and .NET 10 SDK, can install missing prerequisites through winget, asks for the SPT folder, restores packages, builds and installs the plugin, then offers the first data sync.
+- Added SETUP.cmd / Setup.ps1: guided setup checks Python 3.10+, uses the precompiled release DLL when available, and builds from source only if the DLL is missing (requires .NET 10 SDK).
 - INSTALL.cmd remains as an alias for SETUP.cmd. START.cmd, SYNC.cmd, DEMO.cmd and TEST.cmd accept either the Python launcher (py -3) or python.
 
 1.0.0 — FINAL INTERFACE AND QUALITY-OF-LIFE PASS
@@ -46,18 +53,18 @@ WHAT CHANGED IN 0.5
 
 IMPORTANT LIMITATIONS
 ---------------------
-This is an experimental client plugin. The web UI, local server, SVG loading and coordinate math can be tested here, but this environment does not contain your SPT installation or .NET 10 SDK, so the game DLL has NOT been compiled or run against your exact client build. The first in-game test is still required. If a SPT 5.0 patch changes a reflected member, the plugin logs the failed scan so it can be adjusted.
+This is an experimental client plugin. The release workflow compiles the DLL against the declared SPT 5.0.0 package references, but the result still needs an in-game compatibility check on your exact client build. If a SPT patch changes a reflected member, the plugin logs the failed scan so it can be adjusted.
 
 Map artwork is intentionally excluded from this public source package. To render a map, place your own legally obtained SVG files in maps/ using the exact filenames listed in MAPS.md. The project does not download map artwork. Coordinate metadata (world bounds, coordinateRotation and floor height ranges) is maintained in server.py; some values are based on Tarkov.dev's public maps.json. Check each supplied SVG's viewBox and floor-layer IDs, then verify alignment in a local raid before relying on marker precision.
 
 INSTALL — QUICK SETUP
 ---------------------
-1. Extract the ZIP anywhere outside the SPT game folder.
+1. Download `SPT-Web-Radar-1.0.4-Windows.zip` from GitHub Releases → Assets (do not download the automatically generated Source code ZIP). Extract it anywhere outside the SPT game folder.
 2. Start SPT 5.0 once, wait until the main menu, then close it. This lets BepInEx generate interop assemblies.
-3. Double-click SETUP.cmd. If Python 3.10+ or .NET 10 SDK is missing, the setup offers to install it through winget. Without winget, it opens the official download pages.
-4. Choose the main SPT game folder in the folder picker. The setup restores NuGet packages, compiles the plugin, copies the DLL into BepInEx/plugins/SPTWebRadar and saves the game path.
+3. Double-click SETUP.cmd. The release archive contains the compiled plugin DLL, so a normal install only needs Python 3.10+. If Python is missing, setup offers to install it through winget. .NET 10 SDK is only needed when building from source without the included DLL.
+4. Choose the main SPT game folder in the folder picker. Setup copies the precompiled DLL into BepInEx/plugins/SPTWebRadar and saves the game path.
 5. Accept the first data sync when prompted. This downloads item prices/categories, task objectives and regions, map exits/transits, and Hideout station requirements. If sync is skipped or fails, run SYNC.cmd later.
-6. Start SPT and enter a SOLO raid. Double-click START.cmd in this project folder. It prints a PC URL and a PHONE URL.
+6. Start SPT and stay in the lobby or enter a SOLO raid. Double-click START.cmd in this project folder. It prints a PC URL and a PHONE URL.
 7. Open the PHONE URL on your phone while it is on the same trusted Wi-Fi network.
 
 For a later update, extract the new ZIP and run SETUP.cmd again. INSTALL.cmd is kept as a compatibility alias.

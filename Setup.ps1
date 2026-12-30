@@ -32,7 +32,8 @@ function Test-DotNet10 {
 
 function Install-Prerequisites {
     $needPython = !(Get-PythonRunner)
-    $needDotNet = !(Test-DotNet10)
+    $prebuiltDll = Join-Path $Root 'plugin\bin\Release\net10.0\SPTWebRadar.dll'
+    $needDotNet = !(Test-Path $prebuiltDll) -and !(Test-DotNet10)
     if (!$needPython -and !$needDotNet) { return }
 
     Write-Host ''
@@ -57,7 +58,7 @@ function Install-Prerequisites {
             if ($LASTEXITCODE -ne 0) { throw 'Не удалось установить .NET 10 SDK через winget.' }
         }
         Refresh-ProcessPath
-        if (!(Get-PythonRunner) -or !(Test-DotNet10)) {
+        if (!(Get-PythonRunner) -or ($needDotNet -and !(Test-DotNet10))) {
             Write-Host ''
             Write-Host 'Компоненты установлены. Закрой это окно и запусти SETUP.cmd ещё раз, чтобы Windows обновила PATH.' -ForegroundColor Yellow
             exit 0
@@ -114,26 +115,30 @@ function Select-SptFolder {
 try {
     Write-Host ''
     Write-Host '==========================================' -ForegroundColor DarkCyan
-    Write-Host '       SPT WEB RADAR 1.0.3 — SETUP' -ForegroundColor Cyan
+    Write-Host '       SPT WEB RADAR 1.0.4 — SETUP' -ForegroundColor Cyan
     Write-Host '==========================================' -ForegroundColor DarkCyan
     Install-Prerequisites
 
     $python = Get-PythonRunner
     if (!$python) { throw 'Python 3.10+ не найден. Повтори запуск SETUP.cmd после установки Python.' }
-    if (!(Test-DotNet10)) { throw '.NET 10 SDK не найден. Повтори запуск SETUP.cmd после установки SDK.' }
-
     $selectedGameDir = Select-SptFolder
     $project = Join-Path $Root 'plugin\Radar.csproj'
     $dll = Join-Path $Root 'plugin\bin\Release\net10.0\SPTWebRadar.dll'
     $destination = Join-Path $selectedGameDir 'BepInEx\plugins\SPTWebRadar'
 
     Write-Host ''
-    Write-Host '[1/4] Восстанавливаю пакеты и компилирую мод...' -ForegroundColor Cyan
-    & dotnet restore $project --configfile (Join-Path $Root 'nuget.config') --nologo
-    if ($LASTEXITCODE -ne 0) { throw 'Не удалось восстановить NuGet-пакеты. Проверь интернет и доступ к NuGet.' }
-    & dotnet build $project -c Release --no-restore --nologo -v minimal
-    if ($LASTEXITCODE -ne 0) { throw 'Компиляция не прошла. DLL не устанавливалась; смотри ошибки выше.' }
-    if (!(Test-Path $dll)) { throw "Сборка завершилась без DLL: $dll" }
+    Write-Host '[1/4] Подготавливаю плагин...' -ForegroundColor Cyan
+    if (Test-Path $dll) {
+        Write-Host 'Использую готовую DLL из релизного архива — .NET SDK не требуется.' -ForegroundColor Green
+    } else {
+        if (!(Test-DotNet10)) { throw 'Готовая DLL не найдена. Для сборки исходников установи .NET 10 SDK и повтори запуск SETUP.cmd.' }
+        Write-Host 'Готовой DLL нет, собираю плагин из исходников...' -ForegroundColor Yellow
+        & dotnet restore $project --configfile (Join-Path $Root 'nuget.config') --nologo
+        if ($LASTEXITCODE -ne 0) { throw 'Не удалось восстановить NuGet-пакеты. Проверь интернет и доступ к NuGet.' }
+        & dotnet build $project -c Release --no-restore --nologo -v minimal
+        if ($LASTEXITCODE -ne 0) { throw 'Компиляция не прошла. DLL не устанавливалась; смотри ошибки выше.' }
+        if (!(Test-Path $dll)) { throw "Сборка завершилась без DLL: $dll" }
+    }
 
     Write-Host '[2/4] Устанавливаю DLL в SPT...' -ForegroundColor Cyan
     New-Item -ItemType Directory -Force $destination | Out-Null
@@ -171,7 +176,7 @@ try {
     Write-Host "Плагин: $destination"
     Write-Host ''
     Write-Host 'КАК ЗАПУСТИТЬ:' -ForegroundColor Cyan
-    Write-Host '1. Запусти SPT и зайди в SOLO-рейд.'
+    Write-Host '1. Запусти SPT и оставайся в лобби или заходи в SOLO-рейд.'
     Write-Host '2. Дважды нажми START.cmd в этой папке.'
     Write-Host '3. Открой PC URL на компьютере или PHONE URL на телефоне в той же Wi-Fi сети.'
     Write-Host ''

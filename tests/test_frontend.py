@@ -73,11 +73,15 @@ class FrontendReleaseTests(unittest.TestCase):
 
     def test_guided_setup_restores_builds_and_installs(self):
         self.assertTrue((ROOT / "SETUP.cmd").is_file())
+        self.assertIn("$prebuiltDll", self.setup)
+        self.assertIn("if (Test-Path $dll)", self.setup)
         self.assertIn("dotnet restore", self.setup)
         self.assertIn("dotnet build", self.setup)
         self.assertIn("$winget.Source install", self.setup)
         self.assertIn("SPTWebRadar.dll", self.setup)
         self.assertIn("--sync", self.setup)
+        self.assertIn("1.0.4 — SETUP", self.setup)
+        self.assertIn("готовую DLL", self.setup)
 
     def test_powershell_scripts_are_windows_powershell_51_utf8(self):
         self.assertTrue(self.setup_bytes.startswith(bytes([239, 187, 191])))
