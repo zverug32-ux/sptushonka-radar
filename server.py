@@ -1319,6 +1319,37 @@ def normalize_item_prices(info):
     }
 
 
+# Normalize common handbook aliases (local and remote catalogues may differ).
+BARTER_SUBCATEGORIES = (
+    ("Стройматериалы", ("building materials", "construction materials", "строительные материалы", "стройматериал")),
+    ("Электроника", ("electronics", "electronic", "электроник", "электрон")),
+    ("Инструменты", ("tools", "инструмент")),
+    ("Бытовые товары", ("household materials", "household goods", "household", "бытов", "хозтовар")),
+    ("Горючее и химия", ("flammable materials", "flammable", "fuel", "chemical", "горюч", "топливо", "химия")),
+    ("Медицинские материалы", ("medical supplies", "medical materials", "медицинские материалы")),
+    ("Энергетические элементы", ("energy elements", "energy", "batteries", "battery", "элементы питания", "энергетические элементы")),
+    ("Прочие материалы", ("other barter items", "other materials", "other", "прочие", "другое")),
+)
+
+
+def item_subcategory(group, category_path, group_label):
+    def canonical(value):
+        return re.sub(r"[^\w]+", " ", str(value).casefold().replace("_", " ")).strip()
+
+    names = [(name, canonical(name)) for name in category_path]
+    if group == "barter":
+        for label, aliases in BARTER_SUBCATEGORIES:
+            if any(alias in normalized for _, normalized in names for alias in aliases):
+                return label
+    rule = next((x for x in category_rules() if x.get("id") == group), {})
+    broad = {canonical(x) for x in [group, group_label, *rule.get("types", []), *rule.get("keywords", [])]}
+    broad.update({"items", "item", "предметы", "barter items", "предметы обмена", "root"})
+    for name, normalized in names:
+        if normalized and normalized not in broad:
+            return name
+    return "Без подкатегории"
+
+
 def normalize_catalog_item(info):
     info = dict(info)
     types = info.get("types") or []
@@ -1338,7 +1369,7 @@ def normalize_catalog_item(info):
         if not (len(value) >= 20 and all(char in "0123456789abcdefABCDEF" for char in value))
     ]
     info["categoryPath"] = category_path
-    info["subcategory"] = category_path[0] if category_path else info["groupLabel"]
+    info["subcategory"] = item_subcategory(info["group"], category_path, info["groupLabel"])
     info["caliber"] = info.get("caliber") or extract_item_caliber(info)
     info["caliberLabel"] = info.get("caliberLabel") or format_caliber(info.get("caliber"))
     info.update(normalize_item_prices(info))
@@ -1765,6 +1796,24 @@ class Handler(BaseHTTPRequestHandler):
                         "source": "Пользовательский SVG · координатные данные Tarkov.dev",
                     }
                 return self.js(result)
+
+            if path == "/api/items":
+                # Catalogue is independent of the raid snapshot and uses the same IDs.
+                return self.js([
+                    {
+                        "id": item_id,
+                        "name": item.get("shortName") or item.get("name") or item_id,
+                        "shortName": item.get("shortName"),
+                        "fullName": item.get("name"),
+                        "group": item.get("group", "other"),
+                        "groupLabel": item.get("groupLabel", "Прочее"),
+                        "subcategory": item.get("subcategory"),
+                        "categories": item.get("categoryPath") or [],
+                        "caliberLabel": item.get("caliberLabel"),
+                        "price": item.get("price"),
+                    }
+                    for item_id, item in self.server.items.items()
+                ])
 
             if path == "/api/state":
                 if self.server.demo:

@@ -26,6 +26,15 @@ class FrontendReleaseTests(unittest.TestCase):
             with self.subTest(element_id=element_id):
                 self.assertIn(f'id="{element_id}"', self.html)
 
+    def test_catalog_and_subcategory_controls_are_wired(self):
+        for element_id in ("catalogPanel", "catalogSearch", "catalogCategory",
+                           "catalogFavoritesOnly", "catalogList", "catalogMore",
+                           "catalogSubcategories", "raidSubcategories"):
+            self.assertIn(f'id="{element_id}"', self.html)
+        self.assertIn("api('/api/items')", self.js)
+        self.assertIn("matchesSubcategory(item, raidSelections, category)", self.js)
+        self.assertIn("renderCatalog();", self.js)
+
     def test_vertical_indicator_is_a_large_full_marker_arrow(self):
         self.assertIn("function drawVerticalBadge", self.js)
         self.assertIn("const halfHead = r * 0.82", self.js)

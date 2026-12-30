@@ -30,6 +30,25 @@
         <span class="live-indicator"><i></i> SOLO</span>
       </div>
 
+      <details class="list-panel catalog-panel" id="catalogPanel" open>
+        <summary class="panel-title"><b>★ Каталог / Избранное</b><span id="catalogFavoriteCount">0</span></summary>
+        <div class="catalog-controls">
+          <small>Выбирай предметы в лобби, не заходя в рейд.</small>
+          <label>Поиск по всему каталогу
+            <input id="catalogSearch" type="search" placeholder="Название, ID, категория…">
+          </label>
+          <label>Категория <select id="catalogCategory" aria-label="Категория каталога"></select></label>
+          <details class="subcategory-picker" id="catalogSubcategories" hidden>
+            <summary>Подкатегории</summary><div id="catalogSubcategoryOptions"></div>
+          </details>
+          <label class="catalog-favorites-toggle"><input id="catalogFavoritesOnly" type="checkbox"> Только избранное</label>
+          <div id="catalogStatus" role="status">Загрузка каталога…</div>
+          <button id="catalogRetry" type="button" class="secondary" hidden>Повторить загрузку</button>
+        </div>
+        <div id="catalogList" class="item-list catalog-list"></div>
+        <button id="catalogMore" type="button" class="secondary catalog-more" hidden>Показать ещё</button>
+      </details>
+
       <div class="layer-groups">
         <details class="layer-group" open>
           <summary>Сущности</summary>
@@ -114,6 +133,9 @@
             <option value="other">Прочее</option>
           </select>
         </label>
+        <details class="subcategory-picker raid-subcategories" id="raidSubcategories" hidden>
+          <summary>Подкатегории лута</summary><div id="raidSubcategoryOptions"></div>
+        </details>
         <label>Поиск
           <input id="search" type="search" placeholder="BP, GPU, ключ…">
         </label>

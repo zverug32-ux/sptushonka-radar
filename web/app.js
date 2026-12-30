@@ -83,6 +83,148 @@ function readFavorites() {
   } catch { return new Set(); }
 }
 const favorites = readFavorites();
+let itemCatalog = [];
+let catalogReady = false;
+let catalogLimit = 60;
+const catalogSelections = new Map();
+const raidSelections = new Map();
+
+function subcategoryOf(item) {
+  return String(item?.subcategory || 'Без подкатегории');
+}
+
+function selectedSubcategories(selections, group) {
+  return selections.get(group) || new Set();
+}
+
+function matchesSubcategory(item, selections, group) {
+  const selected = selectedSubcategories(selections, group);
+  return selected.size === 0 || selected.has(subcategoryOf(item));
+}
+
+// Each category remembers its own selection. No selection means all subcategories.
+function renderSubcategories(prefix, group, selections, onChange) {
+  const panel = $(prefix + 'Subcategories');
+  const options = $(prefix + 'SubcategoryOptions');
+  const names = [...new Set(itemCatalog.filter(item => item.group === group).map(subcategoryOf))].sort((a,b) => a.localeCompare(b, 'ru'));
+  panel.hidden = group === 'all' || group === 'favorites' || !names.length;
+  options.replaceChildren();
+  if (panel.hidden) return;
+  const selected = selectedSubcategories(selections, group);
+  const summary = panel.querySelector('summary');
+  const updateSummary = () => { summary.textContent = 'Подкатегории · ' + (selected.size ? selected.size + ' из ' + names.length : 'все'); };
+  const reset = document.createElement('button');
+  reset.type = 'button';
+  reset.className = 'secondary';
+  reset.textContent = 'Все / сбросить';
+  reset.addEventListener('click', () => {
+    selections.delete(group);
+    renderSubcategories(prefix, group, selections, onChange);
+    onChange();
+  });
+  options.append(reset);
+  for (const name of names) {
+    const label = document.createElement('label');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = selected.has(name);
+    checkbox.addEventListener('change', () => {
+      if (checkbox.checked) selected.add(name); else selected.delete(name);
+      selections.set(group, selected);
+      updateSummary();
+      onChange();
+    });
+    label.append(checkbox, document.createTextNode(name));
+    options.append(label);
+  }
+  updateSummary();
+}
+
+function renderCatalog(reset = false) {
+  $('catalogFavoriteCount').textContent = String(favorites.size);
+  if (!catalogReady) return;
+  if (reset) catalogLimit = 60;
+  const group = $('catalogCategory').value;
+  const query = $('catalogSearch').value.toLowerCase().trim();
+  const onlyFavorites = $('catalogFavoritesOnly').checked;
+  const rows = itemCatalog.filter(item => {
+    if (onlyFavorites && !isFavorite(item)) return false;
+    if (group !== 'all' && item.group !== group) return false;
+    if (!matchesSubcategory(item, catalogSelections, group)) return false;
+    const searchText = [item.name, item.shortName, item.fullName, item.id, item.caliberLabel, item.groupLabel, item.subcategory, ...(item.categories || [])].join(' ').toLowerCase();
+    return query.split(/\s+/).every(word => searchText.includes(word));
+  });
+  const list = $('catalogList');
+  const scroll = reset ? 0 : list.scrollTop;
+  list.replaceChildren();
+  $('catalogStatus').textContent = rows.length
+    ? 'Найдено: ' + rows.length + ' · показано: ' + Math.min(rows.length, catalogLimit)
+    : (itemCatalog.length ? 'Нет подходящих предметов.' : 'Каталог пуст. Запусти SYNC.cmd и перезапусти сервер.');
+  for (const item of rows.slice(0, catalogLimit)) {
+    const row = document.createElement('div');
+    row.className = 'list-row catalog-row';
+    const main = document.createElement('div');
+    main.className = 'loot-row-main';
+    const copy = makeLootCopy(item);
+    const category = document.createElement('small');
+    category.textContent = [item.groupLabel, subcategoryOf(item)].filter(Boolean).join(' · ');
+    copy.append(category);
+    main.append(makeItemIcon(item), copy);
+    row.append(main, makeFavoriteButton(item));
+    list.append(row);
+  }
+  list.scrollTop = scroll;
+  $('catalogMore').hidden = rows.length <= catalogLimit;
+}
+
+function refreshRaidSubcategories() {
+  renderSubcategories('raid', $('category').value, raidSelections, () => {
+    draw();
+    renderLists(true);
+  });
+}
+
+async function loadItemCatalog() {
+  $('catalogRetry').hidden = true;
+  $('catalogStatus').textContent = 'Загрузка каталога…';
+  try {
+    const items = await api('/api/items');
+    if (!Array.isArray(items)) throw new Error('Неверный формат каталога');
+    itemCatalog = items.sort((a,b) => String(a.fullName || a.name || a.id).localeCompare(String(b.fullName || b.name || b.id), 'ru'));
+    catalogReady = true;
+    renderSubcategories('catalog', $('catalogCategory').value, catalogSelections, () => renderCatalog(true));
+    refreshRaidSubcategories();
+    renderCatalog(true);
+  } catch (error) {
+    $('catalogStatus').textContent = 'Каталог не загружен: ' + error.message;
+    $('catalogRetry').hidden = false;
+  }
+}
+
+function initItemCatalog() {
+  for (const option of $('category').options) {
+    if (option.value !== 'favorites') $('catalogCategory').append(option.cloneNode(true));
+  }
+  $('catalogSearch').addEventListener('input', () => renderCatalog(true));
+  $('catalogFavoritesOnly').addEventListener('change', () => renderCatalog(true));
+  $('catalogCategory').addEventListener('change', () => {
+    renderSubcategories('catalog', $('catalogCategory').value, catalogSelections, () => renderCatalog(true));
+    renderCatalog(true);
+  });
+  $('category').addEventListener('change', refreshRaidSubcategories);
+  $('catalogMore').addEventListener('click', () => { catalogLimit += 60; renderCatalog(); });
+  $('catalogRetry').addEventListener('click', loadItemCatalog);
+  window.addEventListener('storage', event => {
+    if (event.key !== 'spt-web-radar-favorites' && event.key !== null) return;
+    favorites.clear();
+    for (const id of readFavorites()) favorites.add(id);
+    renderCatalog();
+    draw();
+    renderLists(true);
+  });
+  renderCatalog();
+  loadItemCatalog();
+}
 
 function isFavorite(item) {
   return favorites.has(String(item?.id || ''));
@@ -97,7 +239,8 @@ function toggleFavorite(item) {
   listSignature = '';
   draw();
   renderLists(true);
-  if ($('detail').dataset.itemId === id) setItemDetail(item);
+  renderCatalog();
+  if ($('detail').dataset.itemId === id) setItemDetail((state.loot || []).find(x => String(x.id) === id) || item);
 }
 
 function visibleActors() {
@@ -487,6 +630,7 @@ function filteredLoot() {
     if (query && !text.includes(query)) return false;
     if (category === 'favorites' && !isFavorite(item)) return false;
     if (category !== 'all' && category !== 'favorites' && item.group !== category) return false;
+    if (!matchesSubcategory(item, raidSelections, category)) return false;
     if (item.price == null) return minPrice === 0;
     return Number(item.price) >= minPrice;
   });
@@ -659,6 +803,7 @@ function makeFavoriteButton(item, detail = false) {
   button.textContent = isFavorite(item) ? '★' : '☆';
   button.title = isFavorite(item) ? 'Убрать из избранного' : 'Добавить в избранное';
   button.setAttribute('aria-label', button.title);
+  button.setAttribute('aria-pressed', String(isFavorite(item)));
   button.addEventListener('click', event => {
     event.stopPropagation();
     toggleFavorite(item);
@@ -1813,6 +1958,7 @@ initVisualSettings();
 initLootDisplayMode();
 initSidebarControls();
 initCollapsiblePanels();
+initItemCatalog();
 updatePriceSliderBounds();
 
 async function tick() {
@@ -1858,6 +2004,11 @@ async function tick() {
       $('coords').textContent = 'Координаты игрока: —';
       $('actorStatus').textContent = 'Сущности: нет активного рейда';
       $('lootStatus').textContent = 'Лут: нет активного рейда';
+      if ($('lootCount').textContent !== '0' || listSignature) {
+        $('lootCount').textContent = '0';
+        $('lootList').innerHTML = '<div class="empty">Нет активного рейда. Выбирай предметы в каталоге выше.</div>';
+        listSignature = '';
+      }
       $('questStatus').textContent = 'Квесты: нет активного рейда';
       $('questDebug').textContent = '';
       $('hideoutStatus').textContent = 'Hideout: нет активного рейда';

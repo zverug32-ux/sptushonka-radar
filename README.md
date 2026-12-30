@@ -13,6 +13,7 @@ A local web radar for SPT. A BepInEx IL2CPP client plugin publishes raid snapsho
 - PMC, Scav, boss, bot and corpse markers.
 - Entity heading lines and above/below elevation indicators.
 - Loot filters, item search, categories, price sorting and item icons.
+- Full item catalogue and persistent favorites available before entering a SOLO raid; expandable multi-select subcategories for catalogue and live loot. Favorites are saved in the current browser.
 - Quest objectives, zones, exits and transits.
 - Hideout requirement highlighting.
 - Automatic/manual floor selection and merged floor layers.
