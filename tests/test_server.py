@@ -545,6 +545,21 @@ class RadarDataTests(unittest.TestCase):
         })
         self.assertEqual(barter_item["group"], "barter")
 
+    def test_catalog_subcategories_use_specific_handbook_names(self):
+        for path, expected in (
+            (["Barter items", "Building materials"], "Стройматериалы"),
+            (["Electronics", "Barter"], "Электроника"),
+            (["Бартер", "Инструменты"], "Инструменты"),
+            (["Barter items"], "Без подкатегории"),
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(server.item_subcategory("barter", path, "Бартер"), expected)
+        item = server.normalize_catalog_item({
+            "name": "Bolts", "types": ["barter"],
+            "handbookCategories": ["Building materials", "Barter items"],
+        })
+        self.assertEqual(item["subcategory"], "Стройматериалы")
+
     def test_json_api_uses_wiki_link_when_translation_is_missing(self):
         item_id = "abcdef0123456789abcdef01"
         indexed = server.normalized_json_item_index({

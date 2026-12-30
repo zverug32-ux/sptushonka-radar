@@ -1,6 +1,6 @@
 # SPT Web Radar
 
-**Version:** 1.0.3  
+**Version:** 1.0.4  
 **Target:** SPT 5.0.0 · SOLO  
 **Platform:** Windows
 
@@ -13,6 +13,7 @@ A local web radar for SPT. A BepInEx IL2CPP client plugin publishes raid snapsho
 - PMC, Scav, boss, bot and corpse markers.
 - Entity heading lines and above/below elevation indicators.
 - Loot filters, item search, categories, price sorting and item icons.
+- Full item catalogue and persistent favorites available before entering a SOLO raid; expandable multi-select subcategories for catalogue and live loot. Favorites are saved in the current browser.
 - Quest objectives, zones, exits and transits.
 - Hideout requirement highlighting.
 - Automatic/manual floor selection and merged floor layers.
@@ -35,8 +36,8 @@ A local web radar for SPT. A BepInEx IL2CPP client plugin publishes raid snapsho
 4. Start SPT once, wait for the main menu, then close it.
 5. Run `SETUP.cmd` and select the main SPT game directory.
 6. Accept the initial data sync, or run `SYNC.cmd` later.
-7. Start SPT and enter a SOLO raid.
-8. Run `START.cmd`.
+7. Start SPT and stay in the lobby or enter a SOLO raid.
+8. Run `START.cmd`. The item catalogue and favorites are available before entering a raid.
 9. Open the printed PC URL on the computer. Open the printed PHONE URL on a phone connected to the same trusted Wi-Fi network.
 
 For updates, extract the new source package and run `SETUP.cmd` again.

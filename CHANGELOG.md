@@ -1,3 +1,9 @@
+## 1.0.4 — Lobby favorites and loot subcategories
+- Browse the full cached SPT item catalogue before entering a SOLO raid.
+- Search and star items; favorites are stored in the same browser and shared with raid view.
+- Expand categories and select multiple subcategories for catalogue and raid filters.
+- Added a token-protected item catalogue endpoint and regression tests.
+
 ## 1.0.3 — Windows PowerShell native argument hotfix
 - Removed embedded quotation marks from the Python smoke-test command; Windows PowerShell 5.1 can no longer strip them before Python receives the code.
 - The check now prints Python's version tuple without string literals.
